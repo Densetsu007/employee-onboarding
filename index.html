@@ -123,7 +123,7 @@
   </div>
 
   <!-- STEP 1: BASIC CANDIDATE INFORMATION FORM -->
-  <form id="onboardingForm">
+  <form id="onboardingForm" novalidate>
     <div class="section">
       <div class="section-title">1. Personal Details</div>
       <div class="grid">
@@ -201,7 +201,7 @@
   </form>
 
   <!-- STEP 2: LOCAL DOCUMENT UPLOAD FORM -->
-  <form id="docUploadForm" enctype="multipart/form-data">
+  <form id="docUploadForm" enctype="multipart/form-data" novalidate>
     <div class="section">
       <div class="section-title">1. Candidate Details & Qualification</div>
       <div class="grid">
@@ -331,11 +331,18 @@
 <script>
 (()=>{
   // =========================================================================
-  // UPDATE THESE TWO URLS BEFORE SAVING
+  // 1. PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
   // =========================================================================
   const SHEET_API = "https://script.google.com/macros/s/AKfycbxUCv19rO64mjW6aEfqsaV_DFHp_s8Gg3Vq3Z3zj8fj8xe9WQ8VeJJ6k_PYgb-XRJwd/exec";
-  const LOCAL_UPLOAD_API = "http://192.168.1.208:4000/api/upload-documents";
+
   // =========================================================================
+  // 2. LOCAL UPLOAD SERVER URL (Replace YOUR_SERVER_IPV4 with your PC's IP)
+  //    Automatically uses "/api/upload-documents" if opened directly on port 4000
+  // =========================================================================
+  const FALLBACK_UPLOAD_API = "http://192.168.1.208:4000/api/upload-documents";
+  const LOCAL_UPLOAD_API = (window.location.port === "4000")
+    ? "/api/upload-documents"
+    : FALLBACK_UPLOAD_API;
 
   const K1 = "hr_onb_gh_v1";
   const K2 = "hr_doc_up_v1";
@@ -488,6 +495,11 @@
   // Step 1 Submit -> Google Sheet
   f.addEventListener("submit", async e => {
     e.preventDefault();
+    if (!f.checkValidity()) {
+      f.reportValidity();
+      return;
+    }
+
     const bn = document.getElementById("statusBanner"),
           sb = document.getElementById("submitBtn"),
           nm = document.getElementById("fullName").value.trim(),
@@ -541,17 +553,35 @@
   // Step 2 Submit -> Local Server Folder
   uf.addEventListener("submit", async e => {
     e.preventDefault();
+    if (!uf.checkValidity()) {
+      uf.reportValidity();
+      return;
+    }
+
     const bn = document.getElementById("uploadStatusBanner"),
           sb = document.getElementById("uploadSubmitBtn"),
           nm = document.getElementById("docFullName").value.trim();
 
     bn.className = "banner"; bn.style.display = "none";
+
+    if (window.location.protocol === "https:" && LOCAL_UPLOAD_API.startsWith("http://")) {
+      bn.className = "banner error";
+      bn.textContent = "Browser security blocked uploading from HTTPS (GitHub Pages) to a local HTTP address. Please open this portal via http://<Server-IP>:4000 on office Wi-Fi.";
+      return;
+    }
+
+    if (LOCAL_UPLOAD_API.includes("YOUR_SERVER_IPV4")) {
+      bn.className = "banner error";
+      bn.textContent = "Configuration incomplete: Replace YOUR_SERVER_IPV4 in index.html with your Windows PC's IPv4 address.";
+      return;
+    }
+
     sb.disabled = true; sb.textContent = "Uploading Documents...";
 
     const formData = new FormData(uf);
     if (dq.s.value === "Other" && dq.i.value.trim()) formData.set("highestQualification", dq.i.value.trim());
     if (db.s.value === "Other Bank" && db.i.value.trim()) formData.set("bankName", db.i.value.trim());
-    formData.set("ifscCode", formData.get("ifscCode").toUpperCase().trim());
+    formData.set("ifscCode", String(formData.get("ifscCode") || "").toUpperCase().trim());
 
     try {
       const r = await fetch(LOCAL_UPLOAD_API, {
@@ -574,7 +604,7 @@
       );
     } catch (err) {
       bn.className = "banner error";
-      bn.textContent = "Could not connect to the local upload server. Make sure you are on the office network or the upload server is running.";
+      bn.textContent = "Could not connect to the local upload server (" + err.message + "). Verify upload-server.js is running and you are on the same network.";
     } finally {
       sb.disabled = false; sb.textContent = "Upload All Documents";
     }
