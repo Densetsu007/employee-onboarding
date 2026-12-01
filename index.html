@@ -202,18 +202,85 @@
       font-weight: 500;
     }
 
-    #statusBanner.success {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
     #statusBanner.error {
       display: block;
       background: #fee2e2;
       color: #991b1b;
       border: 1px solid #fca5a5;
+    }
+
+    /* Thank You Screen Styles */
+    #thankYouScreen {
+      display: none;
+      padding: 56px 32px;
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      background: #dcfce7;
+      color: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    #thankYouScreen h2 {
+      font-size: 1.65rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    #thankYouScreen p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+
+    .next-step-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 20px 24px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .next-step-box p {
+      color: #1e3a8a;
+      font-weight: 500;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-upload-link {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-upload-link:hover {
+      background: var(--primary-hover);
+    }
+
+    .raw-link {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--primary);
+      word-break: break-all;
     }
   </style>
 </head>
@@ -225,6 +292,24 @@
     <p>Please fill in all mandatory details accurately as per official documents.</p>
   </div>
 
+  <!-- THANK YOU VIEW -->
+  <div id="thankYouScreen">
+    <div class="success-icon">✓</div>
+    <h2>Thank You!</h2>
+    <p id="thankYouText">Your onboarding form has been submitted successfully.</p>
+    
+    <div class="next-step-box">
+      <p>Next Step: Please upload your required KYC & onboarding documents using the link below:</p>
+      <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="btn-upload-link">
+        Upload Documents Now
+      </a>
+      <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="raw-link">
+        https://forms.gle/FzYy3vjBVMQQLuiq5
+      </a>
+    </div>
+  </div>
+
+  <!-- FORM VIEW -->
   <form id="onboardingForm">
     <!-- SECTION 1: PERSONAL DETAILS -->
     <div class="section">
@@ -232,7 +317,7 @@
       <div class="grid">
         <div class="field">
           <label>FULL NAME <span class="req">*</span></label>
-          <input type="text" name="fullName" required placeholder="Enter full name" />
+          <input type="text" name="fullName" id="fullName" required placeholder="Enter full name" />
         </div>
 
         <div class="field">
@@ -541,6 +626,10 @@
 <script>
   const ZOHO_WEBHOOK_URL = "https://flow.zoho.in/60097070762/flow/webhook/incoming?zapikey=1001.ad747130bd0b7187f1396077eccc4593.39bffe976f847090ce085d5f2945947e&isdebug=false";
 
+  const onboardingForm = document.getElementById("onboardingForm");
+  const thankYouScreen = document.getElementById("thankYouScreen");
+  const thankYouText = document.getElementById("thankYouText");
+
   // Auto-format Aadhaar with spaces (XXXX XXXX XXXX)
   document.getElementById("aadhaarNo").addEventListener("input", function (e) {
     let digits = e.target.value.replace(/\D/g, "").slice(0, 12);
@@ -653,11 +742,13 @@
   });
 
   // Submit using multipart/form-data
-  document.getElementById("onboardingForm").addEventListener("submit", async function (e) {
+  onboardingForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const banner = document.getElementById("statusBanner");
     const submitBtn = document.getElementById("submitBtn");
+    const candidateName = document.getElementById("fullName").value.trim();
+
     banner.className = "";
     banner.style.display = "none";
 
@@ -694,10 +785,18 @@
         body: formData
       });
 
-      banner.className = "success";
-      banner.textContent = "Success! Employee details have been submitted to Zoho Sheet.";
+      // Personalize thank you message and swap views
+      thankYouText.textContent = candidateName
+        ? `Thank you, ${candidateName}! Your onboarding form has been submitted successfully.`
+        : "Your onboarding form has been submitted successfully.";
+
       this.reset();
       resetConditionalFields();
+
+      onboardingForm.style.display = "none";
+      thankYouScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
     } catch (err) {
       banner.className = "error";
       banner.textContent = "Submission failed (" + err.message + "). Please check your internet connection.";
