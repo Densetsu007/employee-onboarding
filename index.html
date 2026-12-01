@@ -101,7 +101,7 @@
         <div>
           <span class="option-badge">Step 2</span>
           <h3>Upload Candidate Documents</h3>
-          <p>Upload clear PDF or photo copies of your Aadhaar Card, PAN Card, Bank Proof, and Passport Photo.</p>
+          <p>Upload your Education, Current Address Proof, Aadhaar, PAN, DRA/PCC certificates, Bank Proof, and Photo.</p>
         </div>
         <div>
           <button type="button" class="btn-option secondary" id="openUploadFormBtn">Upload Documents →</button>
@@ -141,7 +141,7 @@
       <div class="grid">
         <div class="field"><label>MOBILE NO <span class="req">*</span></label><input type="tel" name="mobileNo" id="mobileNo" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></div>
         <div class="field"><label>EMERGENCY CONTACT <span class="req">*</span></label><input type="tel" name="emergencyContact" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit emergency number" /></div>
-        <div class="field"><label>EMAIL ADDRESS <span class="req">*</span></label><input type="email" name="email" required placeholder="example@domain.com" /></div>
+        <div class="field"><label>EMAIL ADDRESS <span class="req">*</span></label><input type="email" name="email" id="email" required placeholder="example@domain.com" /></div>
         <div class="field"><label>DISTANCE FROM HOME (in km) <span class="req">*</span></label><input type="number" name="distanceFromHome" id="distanceFromHome" required min="0" step="0.1" placeholder="Enter distance in numbers (e.g., 12)" /></div>
         <div class="field full-width"><label>CURRENT ADDRESS <span class="req">*</span></label><textarea name="currentAddress" id="currentAddress" required placeholder="House/Flat No, Building, Street, Area, City, State"></textarea></div>
         <div class="field"><label>CURRENT ADD PIN CODE <span class="req">*</span></label><input type="text" name="currentPinCode" id="currentPinCode" required pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code" /></div>
@@ -203,57 +203,125 @@
   <!-- STEP 2: LOCAL DOCUMENT UPLOAD FORM -->
   <form id="docUploadForm" enctype="multipart/form-data">
     <div class="section">
-      <div class="section-title">1. Candidate Identification</div>
+      <div class="section-title">1. Candidate Details & Qualification</div>
       <div class="grid">
+        <div class="field"><label>EMAIL ADDRESS <span class="req">*</span></label><input type="email" name="email" id="docEmail" required placeholder="example@domain.com" /></div>
         <div class="field"><label>FULL NAME <span class="req">*</span></label><input type="text" name="fullName" id="docFullName" required placeholder="Enter full name" /></div>
         <div class="field"><label>MOBILE NO <span class="req">*</span></label><input type="tel" name="mobileNo" id="docMobileNo" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></div>
-        <div class="field"><label>PAN NO <span class="req">*</span></label><input type="text" name="panNo" id="docPanNo" required maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}" placeholder="ABCDE1234F" style="text-transform:uppercase" /></div>
+
+        <div class="field"><label>HIGHEST QUALIFICATION <span class="req">*</span></label>
+          <select name="highestQualification" id="docHighestQualification" required>
+            <option value="">Select Highest Qualification</option>
+            <optgroup label="School / Pre-University"><option value="Below 10th">Below 10th</option><option value="10th / SSC / Matriculation">10th / SSC / Matriculation</option><option value="12th / HSC / Intermediate">12th / HSC / Intermediate</option></optgroup>
+            <optgroup label="Vocational & Diploma"><option value="ITI / Vocational Training">ITI / Vocational Training</option><option value="Polytechnic / Diploma">Polytechnic / Diploma</option><option value="Post Graduate Diploma (PGDM / PGDCA)">Post Graduate Diploma (PGDM / PGDCA)</option></optgroup>
+            <optgroup label="Undergraduate (Bachelor's)"><option value="B.A. (Bachelor of Arts)">B.A. (Bachelor of Arts)</option><option value="B.Com (Bachelor of Commerce)">B.Com (Bachelor of Commerce)</option><option value="B.Sc (Bachelor of Science)">B.Sc (Bachelor of Science)</option><option value="BBA / BMS (Management)">BBA / BMS (Management)</option><option value="BCA (Computer Applications)">BCA (Computer Applications)</option><option value="B.E. / B.Tech (Engineering / Technology)">B.E. / B.Tech (Engineering / Technology)</option><option value="B.Pharm (Pharmacy)">B.Pharm (Pharmacy)</option><option value="B.Ed (Education)">B.Ed (Education)</option><option value="LLB (Law)">LLB (Law)</option></optgroup>
+            <optgroup label="Postgraduate (Master's)"><option value="M.A. (Master of Arts)">M.A. (Master of Arts)</option><option value="M.Com (Master of Commerce)">M.Com (Master of Commerce)</option><option value="M.Sc (Master of Science)">M.Sc (Master of Science)</option><option value="MBA / MMS (Management)">MBA / MMS (Management)</option><option value="MCA (Computer Applications)">MCA (Computer Applications)</option><option value="M.E. / M.Tech (Engineering / Technology)">M.E. / M.Tech (Engineering / Technology)</option><option value="LLM (Law)">LLM (Law)</option></optgroup>
+            <optgroup label="Professional & Doctorate"><option value="CA / CS / CMA">CA / CS / CMA</option><option value="Ph.D / Doctorate">Ph.D / Doctorate</option></optgroup>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field hidden-field" id="docCustomQualWrapper"><label>ENTER CUSTOM QUALIFICATION <span class="req">*</span></label><input type="text" id="docCustomQualification" placeholder="Specify your qualification" /></div>
+
+        <div class="field">
+          <label>UPLOAD HIGHEST EDUCATION DOCUMENT <span class="req">*</span></label>
+          <input type="file" name="highestEducationDoc" accept=".pdf,.jpg,.jpeg,.png" required />
+          <span class="hint">Marksheet or Degree Certificate (PDF/JPG/PNG, max 5 MB)</span>
+        </div>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">2. Upload Required Documents (PDF, JPG, PNG — Max 5 MB each)</div>
+      <div class="section-title">2. KYC & Address Proof Documents</div>
       <div class="grid">
         <div class="field">
-          <label>AADHAAR CARD (FRONT) <span class="req">*</span></label>
+          <label>UPLOAD CURRENT ADD PROOF (LIGHT BILL / RENT AGREEMENT) <span class="req">*</span></label>
+          <input type="file" name="currentAddressProof" accept=".pdf,.jpg,.jpeg,.png" required />
+          <span class="hint">Electricity Bill or Registered Rent Agreement</span>
+        </div>
+        <div class="field">
+          <label>UPLOAD AADHAAR FRONT <span class="req">*</span></label>
           <input type="file" name="aadhaarFront" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
         <div class="field">
-          <label>AADHAAR CARD (BACK) <span class="req">*</span></label>
+          <label>UPLOAD AADHAAR BACK SIDE <span class="req">*</span></label>
           <input type="file" name="aadhaarBack" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
         <div class="field">
-          <label>PAN CARD <span class="req">*</span></label>
+          <label>UPLOAD PAN CARD <span class="req">*</span></label>
           <input type="file" name="panCard" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3. Compliance & Previous Employment</div>
+      <div class="grid">
+        <div class="field"><label>DRA PASS <span class="req">*</span></label>
+          <select name="draPass" id="docDraPass" required>
+            <option value="">Select Option</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Appeared / Pending">Appeared / Pending</option>
+          </select>
+        </div>
+        <div class="field hidden-field" id="docDraCertWrapper">
+          <label>IF DRA UPLOAD DRA CERTIFICATE <span class="req">*</span></label>
+          <input type="file" name="draCertificate" id="docDraCertificate" accept=".pdf,.jpg,.jpeg,.png" />
+        </div>
+
+        <div class="field"><label>PCC <span class="req">*</span></label>
+          <select name="pcc" id="docPcc" required>
+            <option value="">Select Option</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Applied / In Process">Applied / In Process</option>
+          </select>
+        </div>
+        <div class="field hidden-field" id="docPccCertWrapper">
+          <label>IF PCC UPLOAD PCC CERTIFICATE <span class="req">*</span></label>
+          <input type="file" name="pccCertificate" id="docPccCertificate" accept=".pdf,.jpg,.jpeg,.png" />
+        </div>
+
         <div class="field">
-          <label>BANK PASSBOOK / CANCELLED CHEQUE <span class="req">*</span></label>
+          <label>UPLOAD PREVIOUS EMPLOYEMENT PROOF</label>
+          <input type="file" name="previousEmploymentProof" accept=".pdf,.jpg,.jpeg,.png" />
+          <span class="hint">Experience / Relieving Letter or Last Salary Slip (Optional for Freshers)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">4. Bank Details, Cancelled Cheque & Photo</div>
+      <div class="grid">
+        <div class="field"><label>BANK NAME <span class="req">*</span></label>
+          <select name="bankName" id="docBankName" required>
+            <option value="">Select Bank Name</option>
+            <optgroup label="Public Sector Banks"><option value="State Bank of India (SBI)">State Bank of India (SBI)</option><option value="Bank of Baroda">Bank of Baroda</option><option value="Bank of India">Bank of India</option><option value="Bank of Maharashtra">Bank of Maharashtra</option><option value="Canara Bank">Canara Bank</option><option value="Central Bank of India">Central Bank of India</option><option value="Indian Bank">Indian Bank</option><option value="Indian Overseas Bank">Indian Overseas Bank</option><option value="Punjab & Sind Bank">Punjab & Sind Bank</option><option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option><option value="UCO Bank">UCO Bank</option><option value="Union Bank of India">Union Bank of India</option></optgroup>
+            <optgroup label="Private Sector Banks"><option value="Axis Bank">Axis Bank</option><option value="Bandhan Bank">Bandhan Bank</option><option value="CSB Bank">CSB Bank</option><option value="City Union Bank">City Union Bank</option><option value="DCB Bank">DCB Bank</option><option value="Dhanlaxmi Bank">Dhanlaxmi Bank</option><option value="Federal Bank">Federal Bank</option><option value="HDFC Bank">HDFC Bank</option><option value="ICICI Bank">ICICI Bank</option><option value="IDBI Bank">IDBI Bank</option><option value="IDFC FIRST Bank">IDFC FIRST Bank</option><option value="IndusInd Bank">IndusInd Bank</option><option value="Jammu & Kashmir Bank">Jammu & Kashmir Bank</option><option value="Karnataka Bank">Karnataka Bank</option><option value="Karur Vysya Bank">Karur Vysya Bank</option><option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option><option value="Nainital Bank">Nainital Bank</option><option value="RBL Bank">RBL Bank</option><option value="South Indian Bank">South Indian Bank</option><option value="Tamilnad Mercantile Bank">Tamilnad Mercantile Bank</option><option value="YES Bank">YES Bank</option></optgroup>
+            <optgroup label="Small Finance & Payments Banks"><option value="AU Small Finance Bank">AU Small Finance Bank</option><option value="Capital Small Finance Bank">Capital Small Finance Bank</option><option value="Equitas Small Finance Bank">Equitas Small Finance Bank</option><option value="ESAF Small Finance Bank">ESAF Small Finance Bank</option><option value="Fincare Small Finance Bank">Fincare Small Finance Bank</option><option value="Jana Small Finance Bank">Jana Small Finance Bank</option><option value="North East Small Finance Bank">North East Small Finance Bank</option><option value="Shivalik Small Finance Bank">Shivalik Small Finance Bank</option><option value="Suryoday Small Finance Bank">Suryoday Small Finance Bank</option><option value="Ujjivan Small Finance Bank">Ujjivan Small Finance Bank</option><option value="Unity Small Finance Bank">Unity Small Finance Bank</option><option value="Utkarsh Small Finance Bank">Utkarsh Small Finance Bank</option><option value="Airtel Payments Bank">Airtel Payments Bank</option><option value="Fino Payments Bank">Fino Payments Bank</option><option value="India Post Payments Bank (IPPB)">India Post Payments Bank (IPPB)</option><option value="Jio Payments Bank">Jio Payments Bank</option><option value="NSDL Payments Bank">NSDL Payments Bank</option><option value="Paytm Payments Bank">Paytm Payments Bank</option></optgroup>
+            <option value="Other Bank">Other Bank</option>
+          </select>
+        </div>
+        <div class="field hidden-field" id="docCustomBankWrapper"><label>ENTER CUSTOM BANK NAME <span class="req">*</span></label><input type="text" id="docCustomBankName" placeholder="Specify your bank name" /></div>
+        <div class="field"><label>IFSC CODE <span class="req">*</span></label><input type="text" name="ifscCode" id="docIfscCode" required maxlength="11" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" placeholder="e.g., HDFC0001234" style="text-transform:uppercase" /></div>
+        <div class="field"><label>BANK ACCOUNT NUMBER <span class="req">*</span></label><input type="text" name="bankAccountNo" id="docBankAccountNo" required placeholder="Enter account number" /></div>
+        <div class="field"><label>FULL NAME AS PER BANK ACCOUNT <span class="req">*</span></label><input type="text" name="bankAccountName" id="docBankAccountName" required placeholder="Name printed on passbook/cheque" /></div>
+
+        <div class="field">
+          <label>Upload Cancel Cheque or Passbook <span class="req">*</span></label>
           <input type="file" name="bankProof" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
         <div class="field">
-          <label>PASSPORT SIZE PHOTO <span class="req">*</span></label>
+          <label>Upload passport Size Photo <span class="req">*</span></label>
           <input type="file" name="passportPhoto" accept=".jpg,.jpeg,.png" required />
-        </div>
-        <div class="field">
-          <label>HIGHEST QUALIFICATION CERTIFICATE</label>
-          <input type="file" name="educationCert" accept=".pdf,.jpg,.jpeg,.png" />
-          <span class="hint">Optional if pending</span>
-        </div>
-        <div class="field">
-          <label>DRA CERTIFICATE</label>
-          <input type="file" name="draCert" accept=".pdf,.jpg,.jpeg,.png" />
-          <span class="hint">Required only if DRA Passed = Yes</span>
-        </div>
-        <div class="field">
-          <label>POLICE CLEARANCE CERTIFICATE (PCC)</label>
-          <input type="file" name="pccCert" accept=".pdf,.jpg,.jpeg,.png" />
-          <span class="hint">Upload certificate or application receipt</span>
+          <span class="hint">JPG or PNG format only</span>
         </div>
       </div>
     </div>
 
     <div class="actions">
-      <button type="reset" class="btn-reset">Clear Files</button>
+      <button type="reset" class="btn-reset" id="docResetBtn">Clear Form</button>
       <button type="submit" class="btn-submit" id="uploadSubmitBtn">Upload All Documents</button>
     </div>
     <div id="uploadStatusBanner" class="banner"></div>
@@ -321,16 +389,21 @@
   const openUploadScreen = () => {
     const s1 = getStore(K1);
     if (s1) {
+      if (s1.email) document.getElementById("docEmail").value = s1.email;
       if (s1.name) document.getElementById("docFullName").value = s1.name;
       if (s1.mobile) document.getElementById("docMobileNo").value = s1.mobile;
-      if (s1.pan) document.getElementById("docPanNo").value = s1.pan;
+      if (s1.qual) document.getElementById("docHighestQualification").value = s1.qual;
+      if (s1.bank) document.getElementById("docBankName").value = s1.bank;
+      if (s1.ifsc) document.getElementById("docIfscCode").value = s1.ifsc;
+      if (s1.accNo) document.getElementById("docBankAccountNo").value = s1.accNo;
+      if (s1.accName) document.getElementById("docBankAccountName").value = s1.accName;
     }
     sel.style.display = "none";
     f.style.display = "none";
     t.style.display = "none";
     uf.style.display = "block";
     backBtn.style.display = "inline-block";
-    sub.textContent = "Step 2: Upload clear copies of your KYC & onboarding documents.";
+    sub.textContent = "Step 2: Fill in details and upload all required KYC & onboarding documents.";
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -374,11 +447,19 @@
     return { s, w, i };
   };
 
+  // Step 1 conditional fields
   const m = toggle("maritalStatus", "spouseWrapper", "spouseName", "Married"),
         d = toggle("draPass", "draWrapper", "draCertificateNo", "Yes"),
         q = toggle("highestQualification", "customQualWrapper", "customQualification", "Other"),
-        b = toggle("bankName", "customBankWrapper", "customBankName", "Other Bank"),
-        cb = document.getElementById("sameAddress"),
+        b = toggle("bankName", "customBankWrapper", "customBankName", "Other Bank");
+
+  // Step 2 conditional fields
+  const dq = toggle("docHighestQualification", "docCustomQualWrapper", "docCustomQualification", "Other"),
+        db = toggle("docBankName", "docCustomBankWrapper", "docCustomBankName", "Other Bank"),
+        ddra = toggle("docDraPass", "docDraCertWrapper", "docDraCertificate", "Yes"),
+        dpcc = toggle("docPcc", "docPccCertWrapper", "docPccCertificate", "Yes");
+
+  const cb = document.getElementById("sameAddress"),
         ca = document.getElementById("currentAddress"),
         cp = document.getElementById("currentPinCode"),
         pa = document.getElementById("permanentAddress"),
@@ -392,12 +473,17 @@
   ca.addEventListener("input", sync);
   cp.addEventListener("input", sync);
 
-  const resetAll = () => {
+  const resetAllStep1 = () => {
     [m, d, q, b].forEach(x => { x.w.classList.add("hidden-field"); x.i.required = false; });
     pa.readOnly = false;
     pp.readOnly = false;
   };
-  document.getElementById("resetBtn").addEventListener("click", () => setTimeout(resetAll, 0));
+  document.getElementById("resetBtn").addEventListener("click", () => setTimeout(resetAllStep1, 0));
+
+  const resetAllStep2 = () => {
+    [dq, db, ddra, dpcc].forEach(x => { x.w.classList.add("hidden-field"); x.i.required = false; });
+  };
+  document.getElementById("docResetBtn").addEventListener("click", () => setTimeout(resetAllStep2, 0));
 
   // Step 1 Submit -> Google Sheet
   f.addEventListener("submit", async e => {
@@ -405,8 +491,8 @@
     const bn = document.getElementById("statusBanner"),
           sb = document.getElementById("submitBtn"),
           nm = document.getElementById("fullName").value.trim(),
-          mob = document.getElementById("mobileNo").value.trim(),
-          pan = document.getElementById("panNo").value.toUpperCase().trim();
+          em = document.getElementById("email").value.trim(),
+          mob = document.getElementById("mobileNo").value.trim();
 
     bn.className = "banner"; bn.style.display = "none";
     sb.disabled = true; sb.textContent = "Submitting...";
@@ -427,8 +513,21 @@
         bn.textContent = res.message || "Submission rejected.";
         return;
       }
-      try { localStorage.setItem(K1, JSON.stringify({ submitted: true, name: nm, mobile: mob, pan: pan, time: Date.now() })); } catch (err) {}
-      f.reset(); resetAll();
+      try {
+        localStorage.setItem(K1, JSON.stringify({
+          submitted: true,
+          email: em,
+          name: nm,
+          mobile: mob,
+          qual: payload.highestQualification,
+          bank: payload.bankName,
+          ifsc: payload.ifscCode.toUpperCase(),
+          accNo: payload.bankAccountNo,
+          accName: payload.bankAccountName,
+          time: Date.now()
+        }));
+      } catch (err) {}
+      f.reset(); resetAllStep1();
       sub.textContent = "Step 1 Completed — Proceed to Document Upload";
       showThankYou("Thank You!", `Thank you, ${nm}! Your basic details have been saved securely.`, true);
     } catch (err) {
@@ -450,7 +549,9 @@
     sb.disabled = true; sb.textContent = "Uploading Documents...";
 
     const formData = new FormData(uf);
-    formData.set("panNo", formData.get("panNo").toUpperCase().trim());
+    if (dq.s.value === "Other" && dq.i.value.trim()) formData.set("highestQualification", dq.i.value.trim());
+    if (db.s.value === "Other Bank" && db.i.value.trim()) formData.set("bankName", db.i.value.trim());
+    formData.set("ifscCode", formData.get("ifscCode").toUpperCase().trim());
 
     try {
       const r = await fetch(LOCAL_UPLOAD_API, {
@@ -464,7 +565,7 @@
         return;
       }
       try { localStorage.setItem(K2, JSON.stringify({ uploaded: true, name: nm, time: Date.now() })); } catch (err) {}
-      uf.reset();
+      uf.reset(); resetAllStep2();
       sub.textContent = "Onboarding Complete";
       showThankYou(
         "Documents Uploaded!",
