@@ -3,16 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Onboarding Form</title>
+  <title>Employee Onboarding Portal</title>
   <style>
     :root{--primary:#2563eb;--primary-hover:#1d4ed8;--bg:#f1f5f9;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--danger:#dc2626;--success:#16a34a}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
     body{background:var(--bg);color:var(--text);padding:24px 16px;line-height:1.5}
     .container{max-width:960px;margin:0 auto;background:var(--card);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden}
-    .header{background:var(--primary);color:#fff;padding:24px 32px}
+    .header{background:var(--primary);color:#fff;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
     .header h1{font-size:1.5rem;font-weight:600}
     .header p{font-size:.9rem;opacity:.9;margin-top:4px}
-    form{padding:28px 32px}
+    .btn-back{display:none;background:rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:background .2s}
+    .btn-back:hover{background:rgba(255,255,255,.3)}
+
+    /* Landing Selection Screen */
+    #selectionScreen{padding:44px 32px}
+    .selection-intro{text-align:center;margin-bottom:32px}
+    .selection-intro h2{font-size:1.4rem;color:var(--text);margin-bottom:6px}
+    .selection-intro p{color:var(--muted);font-size:.95rem}
+    .options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+    .option-card{border:1px solid var(--border);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;transition:transform .15s,box-shadow .15s,border-color .15s}
+    .option-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.1);border-color:var(--primary)}
+    .option-badge{display:inline-block;background:#eff6ff;color:var(--primary);font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:14px;width:fit-content;text-transform:uppercase;letter-spacing:.04em}
+    .option-card h3{font-size:1.2rem;color:var(--text);margin-bottom:8px}
+    .option-card p{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+    .btn-option{display:inline-block;text-align:center;width:100%;background:var(--primary);color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;border:none;transition:background .2s}
+    .btn-option:hover{background:var(--primary-hover)}
+    .btn-option.secondary{background:#0f172a}
+    .btn-option.secondary:hover{background:#1e293b}
+    .submitted-pill{display:none;margin-top:10px;font-size:.8rem;color:var(--success);font-weight:600;text-align:center}
+
+    /* Form & Thank You Views */
+    form{display:none;padding:28px 32px}
     .section{margin-bottom:32px;border-bottom:1px solid #e2e8f0;padding-bottom:24px}
     .section:last-of-type{border-bottom:none;margin-bottom:16px}
     .section-title{font-size:1.1rem;font-weight:600;color:var(--primary);margin-bottom:16px;text-transform:uppercase;letter-spacing:.04em}
@@ -51,9 +72,48 @@
 <body>
 <div class="container">
   <div class="header">
-    <h1>Employee Onboarding & HR Details</h1>
-    <p>Please fill in all mandatory details accurately as per official documents.</p>
+    <div>
+      <h1>Employee Onboarding Portal</h1>
+      <p id="headerSubtitle">Select an option below to complete your joining formalities.</p>
+    </div>
+    <button type="button" class="btn-back" id="backToMenuBtn">← Back to Options</button>
   </div>
+
+  <!-- STEP 0: SELECTION LANDING PAGE -->
+  <div id="selectionScreen">
+    <div class="selection-intro">
+      <h2>Welcome! Choose Your Next Step</h2>
+      <p>Please complete both steps in order to finalize your onboarding.</p>
+    </div>
+    <div class="options-grid">
+      <div class="option-card">
+        <div>
+          <span class="option-badge">Step 1</span>
+          <h3>Basic Candidate Information</h3>
+          <p>Fill in your personal, address, qualification, KYC (Aadhaar & PAN), and bank account details.</p>
+        </div>
+        <div>
+          <button type="button" class="btn-option" id="openBasicFormBtn">Fill Basic Information →</button>
+          <div class="submitted-pill" id="step1DoneBadge">✓ Already Submitted on This Device</div>
+        </div>
+      </div>
+
+      <div class="option-card">
+        <div>
+          <span class="option-badge">Step 2</span>
+          <h3>Upload Candidate Documents</h3>
+          <p>Upload clear copies of your Aadhaar Card, PAN Card, Bank Passbook / Cancelled Cheque, and Photo.</p>
+        </div>
+        <div>
+          <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="btn-option secondary">
+            Upload Documents →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANK YOU VIEW -->
   <div id="thankYouScreen">
     <div class="success-icon">✓</div>
     <h2 id="thankYouHeading">Thank You!</h2>
@@ -64,6 +124,8 @@
       <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="raw-link">https://forms.gle/FzYy3vjBVMQQLuiq5</a>
     </div>
   </div>
+
+  <!-- STEP 1: BASIC CANDIDATE INFORMATION FORM -->
   <form id="onboardingForm">
     <div class="section">
       <div class="section-title">1. Personal Details</div>
@@ -142,7 +204,90 @@
   </form>
 </div>
 <script>
-(()=>{const API="https://script.google.com/macros/s/AKfycbxUCv19rO64mjW6aEfqsaV_DFHp_s8Gg3Vq3Z3zj8fj8xe9WQ8VeJJ6k_PYgb-XRJwd/exec";const K="hr_onb_gh_v1",f=document.getElementById("onboardingForm"),t=document.getElementById("thankYouScreen"),h=document.getElementById("thankYouHeading"),p=document.getElementById("thankYouText"),show=(n,r)=>{h.textContent=r?"Response Already Submitted":"Thank You!";p.textContent=r?(n?`Hi ${n}, your onboarding details have already been recorded.`:"Your onboarding details have already been recorded."):(n?`Thank you, ${n}! Your onboarding form has been saved securely.`:"Your onboarding form has been saved securely.");f.style.display="none";t.style.display="block";window.scrollTo({top:0,behavior:"smooth"})};try{const s=localStorage.getItem(K);if(s){const d=JSON.parse(s);show(d.name||"",true)}}catch(e){}document.getElementById("aadhaarNo").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ")});const toggle=(selId,wrapId,inpId,val)=>{const s=document.getElementById(selId),w=document.getElementById(wrapId),i=document.getElementById(inpId);s.addEventListener("change",()=>{if(s.value===val){w.classList.remove("hidden-field");i.required=true}else{w.classList.add("hidden-field");i.value="";i.required=false}});return{s,w,i}};const m=toggle("maritalStatus","spouseWrapper","spouseName","Married"),d=toggle("draPass","draWrapper","draCertificateNo","Yes"),q=toggle("highestQualification","customQualWrapper","customQualification","Other"),b=toggle("bankName","customBankWrapper","customBankName","Other Bank"),cb=document.getElementById("sameAddress"),ca=document.getElementById("currentAddress"),cp=document.getElementById("currentPinCode"),pa=document.getElementById("permanentAddress"),pp=document.getElementById("permanentPinCode"),sync=()=>{if(cb.checked){pa.value=ca.value;pp.value=cp.value;pa.readOnly=true;pp.readOnly=true}else{pa.readOnly=false;pp.readOnly=false}};cb.addEventListener("change",sync);ca.addEventListener("input",sync);cp.addEventListener("input",sync);const resetAll=()=>{[m,d,q,b].forEach(x=>{x.w.classList.add("hidden-field");x.i.required=false});pa.readOnly=false;pp.readOnly=false};document.getElementById("resetBtn").addEventListener("click",()=>setTimeout(resetAll,0));f.addEventListener("submit",async e=>{e.preventDefault();const bn=document.getElementById("statusBanner"),sb=document.getElementById("submitBtn"),nm=document.getElementById("fullName").value.trim();bn.className="";bn.style.display="none";sb.disabled=true;sb.textContent="Submitting...";const payload=Object.fromEntries(new FormData(f).entries());if(q.s.value==="Other"&&q.i.value.trim())payload.highestQualification=q.i.value.trim();if(b.s.value==="Other Bank"&&b.i.value.trim())payload.bankName=b.i.value.trim();try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}),res=await r.json();if(!res.ok){bn.className="error";bn.textContent=res.message||"Submission rejected.";return}try{localStorage.setItem(K,JSON.stringify({submitted:true,name:nm,time:Date.now()}))}catch(e){}f.reset();resetAll();show(nm,false)}catch(err){bn.className="error";bn.textContent="Submission failed. Please check your internet connection and try again."}finally{sb.disabled=false;sb.textContent="Submit Details"}})})();
+(()=>{
+  const API="https://script.google.com/macros/s/AKfycbxUCv19rO64mjW6aEfqsaV_DFHp_s8Gg3Vq3Z3zj8fj8xe9WQ8VeJJ6k_PYgb-XRJwd/exec";
+  const K="hr_onb_gh_v1";
+  const sel=document.getElementById("selectionScreen");
+  const f=document.getElementById("onboardingForm");
+  const t=document.getElementById("thankYouScreen");
+  const h=document.getElementById("thankYouHeading");
+  const p=document.getElementById("thankYouText");
+  const backBtn=document.getElementById("backToMenuBtn");
+  const sub=document.getElementById("headerSubtitle");
+  const doneBadge=document.getElementById("step1DoneBadge");
+  const openBtn=document.getElementById("openBasicFormBtn");
+
+  const getSaved=()=>{try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return null}};
+
+  const showSelection=()=>{
+    sel.style.display="block";
+    f.style.display="none";
+    t.style.display="none";
+    backBtn.style.display="none";
+    sub.textContent="Select an option below to complete your joining formalities.";
+    if(getSaved()){
+      doneBadge.style.display="block";
+      openBtn.textContent="View Submission Status →";
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  const showThankYou=(n,r)=>{
+    h.textContent=r?"Response Already Submitted":"Thank You!";
+    p.textContent=r?(n?`Hi ${n}, your onboarding details have already been recorded.`:"Your onboarding details have already been recorded."):(n?`Thank you, ${n}! Your onboarding form has been saved securely.`:"Your onboarding form has been saved securely.");
+    sel.style.display="none";
+    f.style.display="none";
+    t.style.display="block";
+    backBtn.style.display="inline-block";
+    sub.textContent="Basic Candidate Information — Submitted";
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  // Initialize landing screen state
+  if(getSaved()){
+    doneBadge.style.display="block";
+    openBtn.textContent="View Submission Status →";
+  }
+
+  openBtn.addEventListener("click",()=>{
+    const saved=getSaved();
+    if(saved){
+      showThankYou(saved.name||"",true);
+      return;
+    }
+    sel.style.display="none";
+    t.style.display="none";
+    f.style.display="block";
+    backBtn.style.display="inline-block";
+    sub.textContent="Please fill in all mandatory details accurately as per official documents.";
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  backBtn.addEventListener("click",showSelection);
+
+  document.getElementById("aadhaarNo").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ")});
+  const toggle=(selId,wrapId,inpId,val)=>{const s=document.getElementById(selId),w=document.getElementById(wrapId),i=document.getElementById(inpId);s.addEventListener("change",()=>{if(s.value===val){w.classList.remove("hidden-field");i.required=true}else{w.classList.add("hidden-field");i.value="";i.required=false}});return{s,w,i}};
+  const m=toggle("maritalStatus","spouseWrapper","spouseName","Married"),d=toggle("draPass","draWrapper","draCertificateNo","Yes"),q=toggle("highestQualification","customQualWrapper","customQualification","Other"),b=toggle("bankName","customBankWrapper","customBankName","Other Bank"),cb=document.getElementById("sameAddress"),ca=document.getElementById("currentAddress"),cp=document.getElementById("currentPinCode"),pa=document.getElementById("permanentAddress"),pp=document.getElementById("permanentPinCode"),sync=()=>{if(cb.checked){pa.value=ca.value;pp.value=cp.value;pa.readOnly=true;pp.readOnly=true}else{pa.readOnly=false;pp.readOnly=false}};cb.addEventListener("change",sync);ca.addEventListener("input",sync);cp.addEventListener("input",sync);const resetAll=()=>{[m,d,q,b].forEach(x=>{x.w.classList.add("hidden-field");x.i.required=false});pa.readOnly=false;pp.readOnly=false};document.getElementById("resetBtn").addEventListener("click",()=>setTimeout(resetAll,0));
+
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const bn=document.getElementById("statusBanner"),sb=document.getElementById("submitBtn"),nm=document.getElementById("fullName").value.trim();
+    bn.className="";bn.style.display="none";sb.disabled=true;sb.textContent="Submitting...";
+    const payload=Object.fromEntries(new FormData(f).entries());
+    if(q.s.value==="Other"&&q.i.value.trim())payload.highestQualification=q.i.value.trim();
+    if(b.s.value==="Other Bank"&&b.i.value.trim())payload.bankName=b.i.value.trim();
+    try{
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}),res=await r.json();
+      if(!res.ok){bn.className="error";bn.textContent=res.message||"Submission rejected.";return}
+      try{localStorage.setItem(K,JSON.stringify({submitted:true,name:nm,time:Date.now()}))}catch(e){}
+      f.reset();resetAll();showThankYou(nm,false);
+    }catch(err){
+      bn.className="error";bn.textContent="Submission failed. Please check your internet connection and try again.";
+    }finally{
+      sb.disabled=false;sb.textContent="Submit Details";
+    }
+  });
+})();
 </script>
 </body>
 </html>
