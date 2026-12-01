@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Onboarding Form</title>
+  <!-- Google Identity Services Library -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --primary: #2563eb;
@@ -44,6 +46,11 @@
       background: var(--primary);
       color: #fff;
       padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .header h1 {
@@ -57,7 +64,63 @@
       margin-top: 4px;
     }
 
+    .user-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .user-badge img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+    }
+
+    .btn-signout {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-signout:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Login Gate Styles */
+    #loginScreen {
+      padding: 64px 32px;
+      text-align: center;
+    }
+
+    #loginScreen h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    #loginScreen p {
+      color: var(--muted);
+      max-width: 460px;
+      margin: 0 auto 28px;
+      font-size: 0.95rem;
+    }
+
+    .google-btn-wrapper {
+      display: flex;
+      justify-content: center;
+    }
+
     form {
+      display: none;
       padding: 28px 32px;
     }
 
@@ -130,6 +193,7 @@
     input[readonly], textarea[readonly] {
       background: #f8fafc;
       color: var(--muted);
+      cursor: not-allowed;
     }
 
     textarea {
@@ -288,14 +352,30 @@
 
 <div class="container">
   <div class="header">
-    <h1>Employee Onboarding & HR Details</h1>
-    <p>Please fill in all mandatory details accurately as per official documents.</p>
+    <div>
+      <h1>Employee Onboarding & HR Details</h1>
+      <p>Please fill in all mandatory details accurately as per official documents.</p>
+    </div>
+    <div class="user-badge" id="userBadge">
+      <img id="userAvatar" src="" alt="User" />
+      <span id="userEmailBadge"></span>
+      <button type="button" class="btn-signout" id="signOutBtn">Switch Account</button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginScreen">
+    <h2>Sign in to Continue</h2>
+    <p>Please sign in with your Google account to verify your email address and access the onboarding form. Only one response is allowed per account.</p>
+    <div class="google-btn-wrapper">
+      <div id="googleSignInButton"></div>
+    </div>
   </div>
 
   <!-- THANK YOU VIEW -->
   <div id="thankYouScreen">
     <div class="success-icon">✓</div>
-    <h2>Thank You!</h2>
+    <h2 id="thankYouHeading">Thank You!</h2>
     <p id="thankYouText">Your onboarding form has been submitted successfully.</p>
     
     <div class="next-step-box">
@@ -378,8 +458,8 @@
         </div>
 
         <div class="field">
-          <label>EMAIL ADDRESS <span class="req">*</span></label>
-          <input type="email" name="email" required placeholder="example@domain.com" />
+          <label>EMAIL ADDRESS (VERIFIED) <span class="req">*</span></label>
+          <input type="email" name="email" id="emailInput" required readonly />
         </div>
 
         <div class="field">
@@ -624,11 +704,123 @@
 </div>
 
 <script>
-  const ZOHO_WEBHOOK_URL = "https://flow.zoho.in/60097070762/flow/webhook/incoming?zapikey=1001.ad747130bd0b7187f1396077eccc4593.39bffe976f847090ce085d5f2945947e&isdebug=false";
+  // PASTE YOUR GOOGLE CLOUD CLIENT ID BELOW:
+  const GOOGLE_CLIENT_ID = "160496024733-tlcdco3i0g274gsbqml18hsplnt9fphr.apps.googleusercontent.com";
 
+  const ZOHO_WEBHOOK_URL = "https://flow.zoho.in/60097070762/flow/webhook/incoming?zapikey=1001.ad747130bd0b7187f1396077eccc4593.39bffe976f847090ce085d5f2945947e&isdebug=false";
+  const STORAGE_PREFIX = "hr_onboarding_submitted_";
+
+  const loginScreen = document.getElementById("loginScreen");
   const onboardingForm = document.getElementById("onboardingForm");
   const thankYouScreen = document.getElementById("thankYouScreen");
+  const thankYouHeading = document.getElementById("thankYouHeading");
   const thankYouText = document.getElementById("thankYouText");
+  const userBadge = document.getElementById("userBadge");
+  const userAvatar = document.getElementById("userAvatar");
+  const userEmailBadge = document.getElementById("userEmailBadge");
+  const emailInput = document.getElementById("emailInput");
+  const fullNameInput = document.getElementById("fullName");
+
+  let currentUser = null;
+
+  // Decode Google JWT ID token safely
+  function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  }
+
+  function showThankYouState(candidateName, isReturningVisit = false) {
+    if (isReturningVisit) {
+      thankYouHeading.textContent = "Response Already Submitted";
+      thankYouText.textContent = candidateName
+        ? `Hi ${candidateName}, you have already submitted your onboarding details with this Google account (${currentUser.email}).`
+        : `You have already submitted your onboarding details with ${currentUser.email}.`;
+    } else {
+      thankYouHeading.textContent = "Thank You!";
+      thankYouText.textContent = candidateName
+        ? `Thank you, ${candidateName}! Your onboarding form has been submitted successfully.`
+        : "Your onboarding form has been submitted successfully.";
+    }
+
+    loginScreen.style.display = "none";
+    onboardingForm.style.display = "none";
+    thankYouScreen.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleCredentialResponse(response) {
+    const payload = parseJwt(response.credential);
+    currentUser = {
+      email: payload.email.toLowerCase(),
+      name: payload.name || "",
+      picture: payload.picture || ""
+    };
+
+    // Update top-right user badge
+    userEmailBadge.textContent = currentUser.email;
+    if (currentUser.picture) {
+      userAvatar.src = currentUser.picture;
+      userAvatar.style.display = "inline-block";
+    } else {
+      userAvatar.style.display = "none";
+    }
+    userBadge.style.display = "flex";
+
+    // Check if this specific Google account already submitted
+    try {
+      const saved = localStorage.getItem(STORAGE_PREFIX + currentUser.email);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        showThankYouState(parsed.name || currentUser.name, true);
+        return;
+      }
+    } catch (e) {}
+
+    // Pre-fill & lock verified email; pre-fill name if blank
+    emailInput.value = currentUser.email;
+    if (!fullNameInput.value && currentUser.name) {
+      fullNameInput.value = currentUser.name;
+    }
+
+    loginScreen.style.display = "none";
+    thankYouScreen.style.display = "none";
+    onboardingForm.style.display = "block";
+  }
+
+  // Initialize Google Sign-In button once GIS script loads
+  window.onload = function () {
+    if (window.google && google.accounts) {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("googleSignInButton"),
+        { theme: "outline", size: "large", shape: "rectangular", text: "signin_with", width: 280 }
+      );
+    }
+  };
+
+  // Switch Google Account
+  document.getElementById("signOutBtn").addEventListener("click", function () {
+    if (window.google && google.accounts) {
+      google.accounts.id.disableAutoSelect();
+    }
+    currentUser = null;
+    userBadge.style.display = "none";
+    onboardingForm.reset();
+    resetConditionalFields();
+    onboardingForm.style.display = "none";
+    thankYouScreen.style.display = "none";
+    loginScreen.style.display = "block";
+  });
 
   // Auto-format Aadhaar with spaces (XXXX XXXX XXXX)
   document.getElementById("aadhaarNo").addEventListener("input", function (e) {
@@ -723,7 +915,7 @@
   currAddr.addEventListener("input", syncAddress);
   currPin.addEventListener("input", syncAddress);
 
-  // Reset all conditional fields to hidden
+  // Reset all conditional fields to hidden (while preserving verified email)
   function resetConditionalFields() {
     spouseWrapper.classList.add("hidden-field");
     spouseInput.required = false;
@@ -735,6 +927,9 @@
     customBankInput.required = false;
     permAddr.readOnly = false;
     permPin.readOnly = false;
+    if (currentUser) {
+      emailInput.value = currentUser.email;
+    }
   }
 
   document.getElementById("resetBtn").addEventListener("click", function () {
@@ -745,9 +940,14 @@
   onboardingForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
+    if (!currentUser) {
+      alert("Please sign in with Google first.");
+      return;
+    }
+
     const banner = document.getElementById("statusBanner");
     const submitBtn = document.getElementById("submitBtn");
-    const candidateName = document.getElementById("fullName").value.trim();
+    const candidateName = fullNameInput.value.trim();
 
     banner.className = "";
     banner.style.display = "none";
@@ -756,6 +956,9 @@
     submitBtn.textContent = "Submitting...";
 
     const formData = new FormData(this);
+
+    // Ensure verified Google email is always sent
+    formData.set("email", currentUser.email);
 
     // Override with custom text values if "Other" was chosen
     if (qualSelect.value === "Other" && customQualInput.value.trim()) {
@@ -785,17 +988,17 @@
         body: formData
       });
 
-      // Personalize thank you message and swap views
-      thankYouText.textContent = candidateName
-        ? `Thank you, ${candidateName}! Your onboarding form has been submitted successfully.`
-        : "Your onboarding form has been submitted successfully.";
+      // Lock submission specifically to this Google email address
+      try {
+        localStorage.setItem(
+          STORAGE_PREFIX + currentUser.email,
+          JSON.stringify({ submitted: true, name: candidateName, time: Date.now() })
+        );
+      } catch (storageErr) {}
 
       this.reset();
       resetConditionalFields();
-
-      onboardingForm.style.display = "none";
-      thankYouScreen.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      showThankYouState(candidateName, false);
 
     } catch (err) {
       banner.className = "error";
