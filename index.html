@@ -32,7 +32,7 @@
     .btn-option.secondary:hover{background:#1e293b}
     .submitted-pill{display:none;margin-top:10px;font-size:.8rem;color:var(--success);font-weight:600;text-align:center}
 
-    /* Form & Thank You Views */
+    /* Forms & Thank You Views */
     form{display:none;padding:28px 32px}
     .section{margin-bottom:32px;border-bottom:1px solid #e2e8f0;padding-bottom:24px}
     .section:last-of-type{border-bottom:none;margin-bottom:16px}
@@ -43,7 +43,9 @@
     .hidden-field{display:none}
     label{font-size:.82rem;font-weight:600;margin-bottom:6px;color:#334155}
     label span.req{color:var(--danger)}
+    .hint{font-size:.76rem;color:var(--muted);margin-top:4px}
     input,select,textarea{padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.95rem;color:var(--text);background:#fff;transition:border-color .2s,box-shadow .2s}
+    input[type="file"]{padding:8px 10px;background:#f8fafc;cursor:pointer}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
     input[readonly],textarea[readonly]{background:#f8fafc;color:var(--muted)}
     textarea{resize:vertical;min-height:76px}
@@ -56,17 +58,14 @@
     .btn-submit{background:var(--primary);color:#fff}
     .btn-submit:hover{background:var(--primary-hover)}
     .btn-submit:disabled{opacity:.65;cursor:not-allowed}
-    #statusBanner{display:none;margin-top:18px;padding:14px 16px;border-radius:8px;font-size:.92rem;font-weight:500}
-    #statusBanner.error{display:block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+    .banner{display:none;margin-top:18px;padding:14px 16px;border-radius:8px;font-size:.92rem;font-weight:500}
+    .banner.error{display:block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
     #thankYouScreen{display:none;padding:56px 32px;text-align:center}
     .success-icon{width:68px;height:68px;background:#dcfce7;color:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;font-weight:700}
     #thankYouScreen h2{font-size:1.65rem;color:var(--text);margin-bottom:10px}
     #thankYouScreen p{color:var(--muted);font-size:1rem;max-width:520px;margin:0 auto 24px}
-    .next-step-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:20px 24px;max-width:520px;margin:0 auto}
-    .next-step-box p{color:#1e3a8a;font-weight:500;margin-bottom:14px;font-size:.95rem}
-    .btn-upload-link{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;padding:12px 26px;border-radius:8px;font-size:.95rem;font-weight:600;transition:background .2s}
-    .btn-upload-link:hover{background:var(--primary-hover)}
-    .raw-link{display:block;margin-top:12px;font-size:.85rem;color:var(--primary);word-break:break-all}
+    .next-step-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:22px 24px;max-width:520px;margin:0 auto}
+    .next-step-box p{color:#1e3a8a;font-weight:500;margin-bottom:16px;font-size:.95rem}
   </style>
 </head>
 <body>
@@ -83,7 +82,7 @@
   <div id="selectionScreen">
     <div class="selection-intro">
       <h2>Welcome! Choose Your Next Step</h2>
-      <p>Please complete both steps in order to finalize your onboarding.</p>
+      <p>Please complete both steps to finalize your onboarding.</p>
     </div>
     <div class="options-grid">
       <div class="option-card">
@@ -94,7 +93,7 @@
         </div>
         <div>
           <button type="button" class="btn-option" id="openBasicFormBtn">Fill Basic Information →</button>
-          <div class="submitted-pill" id="step1DoneBadge">✓ Already Submitted on This Device</div>
+          <div class="submitted-pill" id="step1DoneBadge">✓ Completed on This Device</div>
         </div>
       </div>
 
@@ -102,12 +101,11 @@
         <div>
           <span class="option-badge">Step 2</span>
           <h3>Upload Candidate Documents</h3>
-          <p>Upload clear copies of your Aadhaar Card, PAN Card, Bank Passbook / Cancelled Cheque, and Photo.</p>
+          <p>Upload clear PDF or photo copies of your Aadhaar Card, PAN Card, Bank Proof, and Passport Photo.</p>
         </div>
         <div>
-          <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="btn-option secondary">
-            Upload Documents →
-          </a>
+          <button type="button" class="btn-option secondary" id="openUploadFormBtn">Upload Documents →</button>
+          <div class="submitted-pill" id="step2DoneBadge">✓ Documents Uploaded on This Device</div>
         </div>
       </div>
     </div>
@@ -117,11 +115,10 @@
   <div id="thankYouScreen">
     <div class="success-icon">✓</div>
     <h2 id="thankYouHeading">Thank You!</h2>
-    <p id="thankYouText">Your onboarding form has been submitted successfully.</p>
-    <div class="next-step-box">
-      <p>Next Step: Please upload your required KYC & onboarding documents using the link below:</p>
-      <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="btn-upload-link">Upload Documents Now</a>
-      <a href="https://forms.gle/FzYy3vjBVMQQLuiq5" target="_blank" rel="noopener noreferrer" class="raw-link">https://forms.gle/FzYy3vjBVMQQLuiq5</a>
+    <p id="thankYouText">Your submission has been recorded successfully.</p>
+    <div class="next-step-box" id="nextStepUploadBox">
+      <p>Next Step: Please upload your required KYC & onboarding documents now.</p>
+      <button type="button" class="btn-submit" id="proceedToUploadBtn">Proceed to Document Upload →</button>
     </div>
   </div>
 
@@ -142,7 +139,7 @@
     <div class="section">
       <div class="section-title">2. Contact & Address Details</div>
       <div class="grid">
-        <div class="field"><label>MOBILE NO <span class="req">*</span></label><input type="tel" name="mobileNo" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></div>
+        <div class="field"><label>MOBILE NO <span class="req">*</span></label><input type="tel" name="mobileNo" id="mobileNo" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></div>
         <div class="field"><label>EMERGENCY CONTACT <span class="req">*</span></label><input type="tel" name="emergencyContact" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit emergency number" /></div>
         <div class="field"><label>EMAIL ADDRESS <span class="req">*</span></label><input type="email" name="email" required placeholder="example@domain.com" /></div>
         <div class="field"><label>DISTANCE FROM HOME (in km) <span class="req">*</span></label><input type="number" name="distanceFromHome" id="distanceFromHome" required min="0" step="0.1" placeholder="Enter distance in numbers (e.g., 12)" /></div>
@@ -200,91 +197,285 @@
       <button type="reset" class="btn-reset" id="resetBtn">Clear Form</button>
       <button type="submit" class="btn-submit" id="submitBtn">Submit Details</button>
     </div>
-    <div id="statusBanner"></div>
+    <div id="statusBanner" class="banner"></div>
+  </form>
+
+  <!-- STEP 2: LOCAL DOCUMENT UPLOAD FORM -->
+  <form id="docUploadForm" enctype="multipart/form-data">
+    <div class="section">
+      <div class="section-title">1. Candidate Identification</div>
+      <div class="grid">
+        <div class="field"><label>FULL NAME <span class="req">*</span></label><input type="text" name="fullName" id="docFullName" required placeholder="Enter full name" /></div>
+        <div class="field"><label>MOBILE NO <span class="req">*</span></label><input type="tel" name="mobileNo" id="docMobileNo" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></div>
+        <div class="field"><label>PAN NO <span class="req">*</span></label><input type="text" name="panNo" id="docPanNo" required maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}" placeholder="ABCDE1234F" style="text-transform:uppercase" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2. Upload Required Documents (PDF, JPG, PNG — Max 5 MB each)</div>
+      <div class="grid">
+        <div class="field">
+          <label>AADHAAR CARD (FRONT) <span class="req">*</span></label>
+          <input type="file" name="aadhaarFront" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+        <div class="field">
+          <label>AADHAAR CARD (BACK) <span class="req">*</span></label>
+          <input type="file" name="aadhaarBack" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+        <div class="field">
+          <label>PAN CARD <span class="req">*</span></label>
+          <input type="file" name="panCard" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+        <div class="field">
+          <label>BANK PASSBOOK / CANCELLED CHEQUE <span class="req">*</span></label>
+          <input type="file" name="bankProof" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+        <div class="field">
+          <label>PASSPORT SIZE PHOTO <span class="req">*</span></label>
+          <input type="file" name="passportPhoto" accept=".jpg,.jpeg,.png" required />
+        </div>
+        <div class="field">
+          <label>HIGHEST QUALIFICATION CERTIFICATE</label>
+          <input type="file" name="educationCert" accept=".pdf,.jpg,.jpeg,.png" />
+          <span class="hint">Optional if pending</span>
+        </div>
+        <div class="field">
+          <label>DRA CERTIFICATE</label>
+          <input type="file" name="draCert" accept=".pdf,.jpg,.jpeg,.png" />
+          <span class="hint">Required only if DRA Passed = Yes</span>
+        </div>
+        <div class="field">
+          <label>POLICE CLEARANCE CERTIFICATE (PCC)</label>
+          <input type="file" name="pccCert" accept=".pdf,.jpg,.jpeg,.png" />
+          <span class="hint">Upload certificate or application receipt</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="reset" class="btn-reset">Clear Files</button>
+      <button type="submit" class="btn-submit" id="uploadSubmitBtn">Upload All Documents</button>
+    </div>
+    <div id="uploadStatusBanner" class="banner"></div>
   </form>
 </div>
+
 <script>
 (()=>{
-  const API="https://script.google.com/macros/s/AKfycbxUCv19rO64mjW6aEfqsaV_DFHp_s8Gg3Vq3Z3zj8fj8xe9WQ8VeJJ6k_PYgb-XRJwd/exec";
-  const K="hr_onb_gh_v1";
-  const sel=document.getElementById("selectionScreen");
-  const f=document.getElementById("onboardingForm");
-  const t=document.getElementById("thankYouScreen");
-  const h=document.getElementById("thankYouHeading");
-  const p=document.getElementById("thankYouText");
-  const backBtn=document.getElementById("backToMenuBtn");
-  const sub=document.getElementById("headerSubtitle");
-  const doneBadge=document.getElementById("step1DoneBadge");
-  const openBtn=document.getElementById("openBasicFormBtn");
+  // =========================================================================
+  // UPDATE THESE TWO URLS BEFORE SAVING
+  // =========================================================================
+  const SHEET_API = "https://script.google.com/macros/s/AKfycbxUCv19rO64mjW6aEfqsaV_DFHp_s8Gg3Vq3Z3zj8fj8xe9WQ8VeJJ6k_PYgb-XRJwd/exec";
+  const LOCAL_UPLOAD_API = "http://192.168.1.1:4000/api/upload-documents";
+  // =========================================================================
 
-  const getSaved=()=>{try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return null}};
+  const K1 = "hr_onb_gh_v1";
+  const K2 = "hr_doc_up_v1";
 
-  const showSelection=()=>{
-    sel.style.display="block";
-    f.style.display="none";
-    t.style.display="none";
-    backBtn.style.display="none";
-    sub.textContent="Select an option below to complete your joining formalities.";
-    if(getSaved()){
-      doneBadge.style.display="block";
-      openBtn.textContent="View Submission Status →";
+  const sel = document.getElementById("selectionScreen");
+  const f = document.getElementById("onboardingForm");
+  const uf = document.getElementById("docUploadForm");
+  const t = document.getElementById("thankYouScreen");
+  const h = document.getElementById("thankYouHeading");
+  const p = document.getElementById("thankYouText");
+  const nextBox = document.getElementById("nextStepUploadBox");
+  const backBtn = document.getElementById("backToMenuBtn");
+  const sub = document.getElementById("headerSubtitle");
+  const doneBadge1 = document.getElementById("step1DoneBadge");
+  const doneBadge2 = document.getElementById("step2DoneBadge");
+  const openBtn1 = document.getElementById("openBasicFormBtn");
+  const openBtn2 = document.getElementById("openUploadFormBtn");
+
+  const getStore = (key) => { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+
+  const refreshBadges = () => {
+    const s1 = getStore(K1);
+    const s2 = getStore(K2);
+    if (s1) { doneBadge1.style.display = "block"; openBtn1.textContent = "View Submission Status →"; }
+    if (s2) { doneBadge2.style.display = "block"; }
+  };
+
+  const showSelection = () => {
+    sel.style.display = "block";
+    f.style.display = "none";
+    uf.style.display = "none";
+    t.style.display = "none";
+    backBtn.style.display = "none";
+    sub.textContent = "Select an option below to complete your joining formalities.";
+    refreshBadges();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const showThankYou = (title, msg, showUploadNext) => {
+    h.textContent = title;
+    p.textContent = msg;
+    nextBox.style.display = showUploadNext ? "block" : "none";
+    sel.style.display = "none";
+    f.style.display = "none";
+    uf.style.display = "none";
+    t.style.display = "block";
+    backBtn.style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openUploadScreen = () => {
+    const s1 = getStore(K1);
+    if (s1) {
+      if (s1.name) document.getElementById("docFullName").value = s1.name;
+      if (s1.mobile) document.getElementById("docMobileNo").value = s1.mobile;
+      if (s1.pan) document.getElementById("docPanNo").value = s1.pan;
     }
-    window.scrollTo({top:0,behavior:"smooth"});
+    sel.style.display = "none";
+    f.style.display = "none";
+    t.style.display = "none";
+    uf.style.display = "block";
+    backBtn.style.display = "inline-block";
+    sub.textContent = "Step 2: Upload clear copies of your KYC & onboarding documents.";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const showThankYou=(n,r)=>{
-    h.textContent=r?"Response Already Submitted":"Thank You!";
-    p.textContent=r?(n?`Hi ${n}, your onboarding details have already been recorded.`:"Your onboarding details have already been recorded."):(n?`Thank you, ${n}! Your onboarding form has been saved securely.`:"Your onboarding form has been saved securely.");
-    sel.style.display="none";
-    f.style.display="none";
-    t.style.display="block";
-    backBtn.style.display="inline-block";
-    sub.textContent="Basic Candidate Information — Submitted";
-    window.scrollTo({top:0,behavior:"smooth"});
-  };
+  refreshBadges();
 
-  // Initialize landing screen state
-  if(getSaved()){
-    doneBadge.style.display="block";
-    openBtn.textContent="View Submission Status →";
-  }
-
-  openBtn.addEventListener("click",()=>{
-    const saved=getSaved();
-    if(saved){
-      showThankYou(saved.name||"",true);
+  openBtn1.addEventListener("click", () => {
+    const s1 = getStore(K1);
+    if (s1) {
+      sub.textContent = "Basic Candidate Information — Submitted";
+      showThankYou(
+        "Response Already Submitted",
+        s1.name ? `Hi ${s1.name}, your basic onboarding details have already been recorded.` : "Your basic onboarding details have already been recorded.",
+        true
+      );
       return;
     }
-    sel.style.display="none";
-    t.style.display="none";
-    f.style.display="block";
-    backBtn.style.display="inline-block";
-    sub.textContent="Please fill in all mandatory details accurately as per official documents.";
-    window.scrollTo({top:0,behavior:"smooth"});
+    sel.style.display = "none";
+    t.style.display = "none";
+    uf.style.display = "none";
+    f.style.display = "block";
+    backBtn.style.display = "inline-block";
+    sub.textContent = "Step 1: Fill in all mandatory details accurately as per official documents.";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  backBtn.addEventListener("click",showSelection);
+  openBtn2.addEventListener("click", openUploadScreen);
+  document.getElementById("proceedToUploadBtn").addEventListener("click", openUploadScreen);
+  backBtn.addEventListener("click", showSelection);
 
-  document.getElementById("aadhaarNo").addEventListener("input",e=>{let d=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ")});
-  const toggle=(selId,wrapId,inpId,val)=>{const s=document.getElementById(selId),w=document.getElementById(wrapId),i=document.getElementById(inpId);s.addEventListener("change",()=>{if(s.value===val){w.classList.remove("hidden-field");i.required=true}else{w.classList.add("hidden-field");i.value="";i.required=false}});return{s,w,i}};
-  const m=toggle("maritalStatus","spouseWrapper","spouseName","Married"),d=toggle("draPass","draWrapper","draCertificateNo","Yes"),q=toggle("highestQualification","customQualWrapper","customQualification","Other"),b=toggle("bankName","customBankWrapper","customBankName","Other Bank"),cb=document.getElementById("sameAddress"),ca=document.getElementById("currentAddress"),cp=document.getElementById("currentPinCode"),pa=document.getElementById("permanentAddress"),pp=document.getElementById("permanentPinCode"),sync=()=>{if(cb.checked){pa.value=ca.value;pp.value=cp.value;pa.readOnly=true;pp.readOnly=true}else{pa.readOnly=false;pp.readOnly=false}};cb.addEventListener("change",sync);ca.addEventListener("input",sync);cp.addEventListener("input",sync);const resetAll=()=>{[m,d,q,b].forEach(x=>{x.w.classList.add("hidden-field");x.i.required=false});pa.readOnly=false;pp.readOnly=false};document.getElementById("resetBtn").addEventListener("click",()=>setTimeout(resetAll,0));
+  document.getElementById("aadhaarNo").addEventListener("input", e => {
+    let d = e.target.value.replace(/\D/g, "").slice(0, 12);
+    e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+  });
 
-  f.addEventListener("submit",async e=>{
+  const toggle = (selId, wrapId, inpId, val) => {
+    const s = document.getElementById(selId), w = document.getElementById(wrapId), i = document.getElementById(inpId);
+    s.addEventListener("change", () => {
+      if (s.value === val) { w.classList.remove("hidden-field"); i.required = true; }
+      else { w.classList.add("hidden-field"); i.value = ""; i.required = false; }
+    });
+    return { s, w, i };
+  };
+
+  const m = toggle("maritalStatus", "spouseWrapper", "spouseName", "Married"),
+        d = toggle("draPass", "draWrapper", "draCertificateNo", "Yes"),
+        q = toggle("highestQualification", "customQualWrapper", "customQualification", "Other"),
+        b = toggle("bankName", "customBankWrapper", "customBankName", "Other Bank"),
+        cb = document.getElementById("sameAddress"),
+        ca = document.getElementById("currentAddress"),
+        cp = document.getElementById("currentPinCode"),
+        pa = document.getElementById("permanentAddress"),
+        pp = document.getElementById("permanentPinCode"),
+        sync = () => {
+          if (cb.checked) { pa.value = ca.value; pp.value = cp.value; pa.readOnly = true; pp.readOnly = true; }
+          else { pa.readOnly = false; pp.readOnly = false; }
+        };
+
+  cb.addEventListener("change", sync);
+  ca.addEventListener("input", sync);
+  cp.addEventListener("input", sync);
+
+  const resetAll = () => {
+    [m, d, q, b].forEach(x => { x.w.classList.add("hidden-field"); x.i.required = false; });
+    pa.readOnly = false;
+    pp.readOnly = false;
+  };
+  document.getElementById("resetBtn").addEventListener("click", () => setTimeout(resetAll, 0));
+
+  // Step 1 Submit -> Google Sheet
+  f.addEventListener("submit", async e => {
     e.preventDefault();
-    const bn=document.getElementById("statusBanner"),sb=document.getElementById("submitBtn"),nm=document.getElementById("fullName").value.trim();
-    bn.className="";bn.style.display="none";sb.disabled=true;sb.textContent="Submitting...";
-    const payload=Object.fromEntries(new FormData(f).entries());
-    if(q.s.value==="Other"&&q.i.value.trim())payload.highestQualification=q.i.value.trim();
-    if(b.s.value==="Other Bank"&&b.i.value.trim())payload.bankName=b.i.value.trim();
-    try{
-      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}),res=await r.json();
-      if(!res.ok){bn.className="error";bn.textContent=res.message||"Submission rejected.";return}
-      try{localStorage.setItem(K,JSON.stringify({submitted:true,name:nm,time:Date.now()}))}catch(e){}
-      f.reset();resetAll();showThankYou(nm,false);
-    }catch(err){
-      bn.className="error";bn.textContent="Submission failed. Please check your internet connection and try again.";
-    }finally{
-      sb.disabled=false;sb.textContent="Submit Details";
+    const bn = document.getElementById("statusBanner"),
+          sb = document.getElementById("submitBtn"),
+          nm = document.getElementById("fullName").value.trim(),
+          mob = document.getElementById("mobileNo").value.trim(),
+          pan = document.getElementById("panNo").value.toUpperCase().trim();
+
+    bn.className = "banner"; bn.style.display = "none";
+    sb.disabled = true; sb.textContent = "Submitting...";
+
+    const payload = Object.fromEntries(new FormData(f).entries());
+    if (q.s.value === "Other" && q.i.value.trim()) payload.highestQualification = q.i.value.trim();
+    if (b.s.value === "Other Bank" && b.i.value.trim()) payload.bankName = b.i.value.trim();
+
+    try {
+      const r = await fetch(SHEET_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const res = await r.json();
+      if (!res.ok) {
+        bn.className = "banner error";
+        bn.textContent = res.message || "Submission rejected.";
+        return;
+      }
+      try { localStorage.setItem(K1, JSON.stringify({ submitted: true, name: nm, mobile: mob, pan: pan, time: Date.now() })); } catch (err) {}
+      f.reset(); resetAll();
+      sub.textContent = "Step 1 Completed — Proceed to Document Upload";
+      showThankYou("Thank You!", `Thank you, ${nm}! Your basic details have been saved securely.`, true);
+    } catch (err) {
+      bn.className = "banner error";
+      bn.textContent = "Submission failed. Please check your internet connection and try again.";
+    } finally {
+      sb.disabled = false; sb.textContent = "Submit Details";
+    }
+  });
+
+  // Step 2 Submit -> Local Server Folder
+  uf.addEventListener("submit", async e => {
+    e.preventDefault();
+    const bn = document.getElementById("uploadStatusBanner"),
+          sb = document.getElementById("uploadSubmitBtn"),
+          nm = document.getElementById("docFullName").value.trim();
+
+    bn.className = "banner"; bn.style.display = "none";
+    sb.disabled = true; sb.textContent = "Uploading Documents...";
+
+    const formData = new FormData(uf);
+    formData.set("panNo", formData.get("panNo").toUpperCase().trim());
+
+    try {
+      const r = await fetch(LOCAL_UPLOAD_API, {
+        method: "POST",
+        body: formData
+      });
+      const res = await r.json();
+      if (!r.ok || !res.ok) {
+        bn.className = "banner error";
+        bn.textContent = res.message || "Document upload failed.";
+        return;
+      }
+      try { localStorage.setItem(K2, JSON.stringify({ uploaded: true, name: nm, time: Date.now() })); } catch (err) {}
+      uf.reset();
+      sub.textContent = "Onboarding Complete";
+      showThankYou(
+        "Documents Uploaded!",
+        `Thank you, ${nm}! Your KYC documents have been uploaded and stored safely.`,
+        false
+      );
+    } catch (err) {
+      bn.className = "banner error";
+      bn.textContent = "Could not connect to the local upload server. Make sure you are on the office network or the upload server is running.";
+    } finally {
+      sb.disabled = false; sb.textContent = "Upload All Documents";
     }
   });
 })();
